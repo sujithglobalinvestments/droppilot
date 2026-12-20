@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: droppilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: droppilot
+      POSTGRES_PASSWORD: droppilot_dev_password
+      POSTGRES_DB: droppilot
+    ports:
+      - "5432:5432"
+    volumes:
+      - droppilot_pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: droppilot-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - droppilot_redisdata:/data
+
+volumes:
+  droppilot_pgdata:
+  droppilot_redisdata:
+
