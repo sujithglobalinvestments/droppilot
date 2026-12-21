@@ -19,8 +19,8 @@ describe("integration adapters", () => {
   });
 
   it("refuses to simulate live operations in PRODUCTION mode without credentials", () => {
-    expect(() => getSupplierAdapter("PRODUCTION", false)).toThrow(/Refusing to simulate/);
-    expect(() => getMarketplaceAdapter("PRODUCTION", false)).toThrow(/Refusing to simulate/);
+    expect(() => getSupplierAdapter("PRODUCTION", null)).toThrow(/Refusing to simulate/);
+    expect(() => getMarketplaceAdapter("PRODUCTION", null)).toThrow(/Refusing to simulate/);
   });
 
   it("blocks draft order creation when shipping address is missing", async () => {
