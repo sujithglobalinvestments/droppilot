@@ -1,9 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
-import type { AmazonSpApiCredentials } from "./amazon-adapter";
 import type { CjCredentials } from "./cj-adapter";
 
-export type CredentialProvider = "AMAZON_SP_API" | "CJDROPSHIPPING";
+export type CredentialProvider = "CJDROPSHIPPING";
 
 function hasDatabaseUrl(): boolean {
   return Boolean(process.env.DATABASE_URL);
@@ -19,22 +18,22 @@ export function maskValue(value: string | undefined): string {
   return `${value.slice(0, 3)}••••${value.slice(-3)}`;
 }
 
-export async function saveProviderCredentials(
-  provider: CredentialProvider,
-  data: AmazonSpApiCredentials | CjCredentials
+export async function saveCjCredentials(
+  data: CjCredentials,
+  expiresAt?: Date | null
 ): Promise<{ savedAt: string }> {
   if (!hasDatabaseUrl()) {
     throw new Error("DATABASE_URL is not configured. Connect your Neon Postgres database first.");
   }
   if (!hasEncryptionKey()) {
     throw new Error(
-      "ENCRYPTION_KEY is not configured (minimum 16 characters). Add it in Vercel Environment Variables."
+      "ENCRYPTION_KEY is not configured (minimum 16 characters). Add it in your Environment Variables."
     );
   }
 
   const encrypted = encryptSecret(JSON.stringify(data));
   const existing = await prisma.apiCredential.findFirst({
-    where: { provider },
+    where: { provider: "CJDROPSHIPPING" },
   });
 
   if (existing) {
@@ -44,15 +43,17 @@ export async function saveProviderCredentials(
         encryptedSecret: encrypted.encryptedSecret,
         iv: encrypted.iv,
         authTag: encrypted.authTag,
+        expiresAt: expiresAt ?? existing.expiresAt,
       },
     });
   } else {
     await prisma.apiCredential.create({
       data: {
-        provider,
+        provider: "CJDROPSHIPPING",
         encryptedSecret: encrypted.encryptedSecret,
         iv: encrypted.iv,
         authTag: encrypted.authTag,
+        expiresAt: expiresAt ?? null,
       },
     });
   }
@@ -60,50 +61,18 @@ export async function saveProviderCredentials(
   return { savedAt: new Date().toISOString() };
 }
 
-export async function loadAmazonCredentials(): Promise<{
-  credentials: AmazonSpApiCredentials | null;
-  source: "database" | "env" | "none";
-  updatedAt: string | null;
-}> {
-  if (hasDatabaseUrl() && hasEncryptionKey()) {
-    const record = await prisma.apiCredential.findFirst({
-      where: { provider: "AMAZON_SP_API" },
-    });
-    if (record) {
-      const parsed = JSON.parse(decryptSecret(record)) as AmazonSpApiCredentials;
-      return {
-        credentials: parsed,
-        source: "database",
-        updatedAt: record.updatedAt.toISOString(),
-      };
-    }
-  }
-
-  if (
-    process.env.AMAZON_LWA_CLIENT_ID &&
-    process.env.AMAZON_LWA_CLIENT_SECRET &&
-    process.env.AMAZON_REFRESH_TOKEN
-  ) {
-    return {
-      credentials: {
-        clientId: process.env.AMAZON_LWA_CLIENT_ID,
-        clientSecret: process.env.AMAZON_LWA_CLIENT_SECRET,
-        refreshToken: process.env.AMAZON_REFRESH_TOKEN,
-        sellerId: process.env.AMAZON_SELLER_ID,
-        endpoint: process.env.AMAZON_SP_API_ENDPOINT,
-      },
-      source: "env",
-      updatedAt: null,
-    };
-  }
-
-  return { credentials: null, source: "none", updatedAt: null };
+export async function deleteCjCredentials(): Promise<void> {
+  if (!hasDatabaseUrl()) return;
+  await prisma.apiCredential.deleteMany({
+    where: { provider: "CJDROPSHIPPING" },
+  });
 }
 
 export async function loadCjCredentials(): Promise<{
   credentials: CjCredentials | null;
   source: "database" | "env" | "none";
   updatedAt: string | null;
+  expiresAt: string | null;
 }> {
   if (hasDatabaseUrl() && hasEncryptionKey()) {
     const record = await prisma.apiCredential.findFirst({
@@ -115,6 +84,7 @@ export async function loadCjCredentials(): Promise<{
         credentials: parsed,
         source: "database",
         updatedAt: record.updatedAt.toISOString(),
+        expiresAt: record.expiresAt ? record.expiresAt.toISOString() : null,
       };
     }
   }
@@ -124,9 +94,9 @@ export async function loadCjCredentials(): Promise<{
       credentials: { apiKey: process.env.CJ_API_KEY },
       source: "env",
       updatedAt: null,
+      expiresAt: null,
     };
   }
 
-  return { credentials: null, source: "none", updatedAt: null };
+  return { credentials: null, source: "none", updatedAt: null, expiresAt: null };
 }
-

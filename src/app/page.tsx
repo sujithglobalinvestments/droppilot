@@ -1,35 +1,47 @@
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 
 const kpis = [
-  { label: "Total Amazon Orders", value: "142", note: "12 awaiting fulfilment" },
-  { label: "Estimated Gross Profit", value: "$2,840", note: "Estimated (not settled)" },
-  { label: "Avg Profit Margin", value: "24.6%", note: "After Amazon & shipping fees" },
-  { label: "Low / Out-of-Stock", value: "5", note: "2 set to 0 on Amazon" },
-];
-
-const orders = [
-  {
-    id: "114-8392014-5521098",
-    sku: "DP-CJ-LAMP-01",
-    profit: "$14.20 (26%)",
-    status: "Needs approval",
-    tone: "warning" as const,
-    action: "Approve Draft",
-  },
-  {
-    id: "114-4410982-1198431",
-    sku: "DP-CJ-MUG-04",
-    profit: "$9.80 (21%)",
-    status: "Needs manual address",
-    tone: "danger" as const,
-    action: "Enter Address",
-  },
+  { label: "Manual Amazon Orders", value: "3", note: "Entered from Seller Central" },
+  { label: "Awaiting CJ Submission", value: "1", note: "Ready for sandbox draft" },
+  { label: "Awaiting CJ Payment", value: "1", note: "Unpaid Create Order V3 drafts" },
+  { label: "Needs Manual Confirmation", value: "1", note: "Tracking ready to copy" },
+  { label: "Estimated Revenue", value: "$112.49", note: "Amazon USA gross sales" },
+  { label: "Estimated Net Profit", value: "$34.53", note: "After $0.99/item & referral fees" },
+  { label: "Total CJ Expenditure", value: "$52.10", note: "Product + shipping (est.)" },
+  { label: "Failed / Exception Orders", value: "0", note: "No API or stock blocks" },
 ];
 
 export default function DashboardPage() {
   return (
-    <AppShell title="Dashboard">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <AppShell title="Dashboard — Individual Seller Edition">
+      <div
+        className="rounded-lg border p-4 mb-6 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        style={{ background: "var(--surface)", borderColor: "var(--border)", color: "var(--text-muted)" }}
+      >
+        <div>
+          <strong style={{ color: "var(--text)" }}>Amazon Individual Mode — Manual Order Entry.</strong>{" "}
+          No Amazon SP-API credentials required. Use CJdropshipping API 2.0 for product research, stock checks, and unpaid order drafts.
+        </div>
+        <div className="flex gap-2 shrink-0">
+          <Link
+            href="/orders"
+            className="rounded-md px-3 py-1.5 text-xs font-medium text-white"
+            style={{ background: "var(--primary)" }}
+          >
+            Enter Order
+          </Link>
+          <Link
+            href="/connections"
+            className="rounded-md border px-3 py-1.5 text-xs font-medium"
+            style={{ borderColor: "var(--border)", color: "var(--text)" }}
+          >
+            CJ Connection
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
@@ -46,59 +58,6 @@ export default function DashboardPage() {
           </div>
         ))}
       </div>
-
-      <section
-        className="rounded-lg border p-4 shadow-xs overflow-x-auto"
-        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-      >
-        <h2 className="text-sm font-semibold mb-3">Orders Awaiting Approval</h2>
-        <table className="w-full text-sm border-collapse">
-          <thead>
-            <tr className="border-b text-left text-xs" style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}>
-              <th className="py-2 pr-4 font-semibold">Amazon Order</th>
-              <th className="py-2 pr-4 font-semibold">SKU</th>
-              <th className="py-2 pr-4 font-semibold">Est. Profit</th>
-              <th className="py-2 pr-4 font-semibold">Status</th>
-              <th className="py-2 font-semibold">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map((order) => (
-              <tr key={order.id} className="border-b last:border-0" style={{ borderColor: "var(--border)" }}>
-                <td className="py-2.5 pr-4 font-mono text-xs">{order.id}</td>
-                <td className="py-2.5 pr-4 font-mono text-xs">{order.sku}</td>
-                <td className="py-2.5 pr-4 tabular-nums">{order.profit}</td>
-                <td className="py-2.5 pr-4">
-                  <span
-                    className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold"
-                    style={
-                      order.tone === "warning"
-                        ? { background: "var(--warning-soft)", color: "var(--warning)" }
-                        : { background: "var(--danger-soft)", color: "var(--danger)" }
-                    }
-                  >
-                    {order.status}
-                  </span>
-                </td>
-                <td className="py-2.5">
-                  <button
-                    type="button"
-                    className="rounded-md px-3 py-1 text-xs font-medium cursor-pointer"
-                    style={
-                      order.tone === "warning"
-                        ? { background: "var(--primary)", color: "#fff" }
-                        : { border: "1px solid var(--border)", background: "var(--surface)" }
-                    }
-                  >
-                    {order.action}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
     </AppShell>
   );
 }
-

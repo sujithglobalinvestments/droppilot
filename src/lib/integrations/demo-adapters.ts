@@ -87,10 +87,9 @@ export class DemoMarketplaceAdapter implements MarketplaceAdapter {
     return {
       connected: true,
       mode: "DEMO",
-      provider: "AMAZON_SP_API",
-      message: "Connected to Amazon USA Demo Adapter (simulated data).",
+      provider: "AMAZON_INDIVIDUAL",
+      message: "Amazon Individual Mode — Manual Order Entry",
       checkedAt: new Date().toISOString(),
-      piiApproved: false,
     };
   }
 

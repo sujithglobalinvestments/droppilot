@@ -3,10 +3,11 @@ export type IntegrationMode = "DEMO" | "PRODUCTION";
 export interface ConnectionStatusResult {
   connected: boolean;
   mode: IntegrationMode;
-  provider: "AMAZON_SP_API" | "CJDROPSHIPPING";
+  provider: "AMAZON_INDIVIDUAL" | "CJDROPSHIPPING";
   message: string;
   checkedAt: string;
-  piiApproved?: boolean;
+  requestId?: string;
+  expiresAt?: string | null;
 }
 
 export interface SupplierProductSummary {

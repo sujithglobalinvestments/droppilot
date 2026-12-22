@@ -97,7 +97,7 @@ export function AppShell({
                   : { background: "var(--success-soft)", color: "var(--success)" }
               }
             >
-              {mode === "DEMO" ? "DEMO MODE — Simulated Data" : "PRODUCTION"}
+              Amazon Individual Mode — Manual Order Entry
             </span>
           </div>
 
